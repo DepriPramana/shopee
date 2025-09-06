@@ -74,6 +74,41 @@ class AuthService:
         self.db.commit()
         self.db.refresh(db_user)
 
+        # Create team and subscription if team_name is provided
+        if user_data.team_name:
+            from app.services.team_service import TeamService
+            from app.services.store_service import StoreService
+            from app.schemas.team import TeamCreate
+            from app.schemas.store import StoreCreate
+            from app.models.team import SubscriptionPlan
+            
+            # Map plan string to enum
+            plan_mapping = {
+                "lite": SubscriptionPlan.LITE,
+                "intermediate": SubscriptionPlan.INTERMEDIATE,
+                "advanced": SubscriptionPlan.ADVANCED,
+                "premium": SubscriptionPlan.ADVANCED  # Map premium to advanced
+            }
+            plan_enum = plan_mapping.get(user_data.plan, SubscriptionPlan.LITE)
+            
+            # Create team
+            team_service = TeamService(self.db)
+            team_data = TeamCreate(
+                name=user_data.team_name,
+                plan=plan_enum
+            )
+            await team_service.create_team(team_data, db_user.id)
+            
+            # Create store based on team name
+            store_service = StoreService(self.db)
+            store_data = StoreCreate(
+                name=user_data.team_name,
+                description=f"Store for {user_data.team_name}",
+                platform="shopee",
+                is_default=True
+            )
+            await store_service.create_store(store_data, db_user.id)
+
         # Create access token
         access_token_expires = timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
         access_token = self.create_access_token(

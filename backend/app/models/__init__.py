@@ -8,6 +8,7 @@ from .alert import Alert
 from .notification import Notification
 from .upload import UploadSession, UploadStatus
 from .ai_insight import AIInsight
+from .ads_performance import AdsPerformance
 
 __all__ = [
     "User",
@@ -24,4 +25,5 @@ __all__ = [
     "UploadSession",
     "UploadStatus",
     "AIInsight",
+    "AdsPerformance",
 ]

@@ -29,7 +29,7 @@ app = FastAPI(
 # Security middleware
 app.add_middleware(
     TrustedHostMiddleware, 
-    allowed_hosts=["localhost", "127.0.0.1", "*.bolt.new"]
+    allowed_hosts=["localhost", "127.0.0.1", "*.bolt.new", "*.app.github.dev", "*.github.dev"]
 )
 
 # CORS middleware
